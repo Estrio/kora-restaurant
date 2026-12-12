@@ -1,57 +1,8 @@
 
 import { useState } from "react";
 import "./App.css";
-
-const dishes = [
-  {
-    name: "Salmon Aburi",
-    category: "Sushi",
-    description: "Flame-seared salmon, seasoned rice, yuzu aioli.",
-    price: "₱580",
-    image:
-      "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Wagyu A5",
-    category: "Robata",
-    description: "Japanese A5 wagyu, charcoal-grilled, sea salt.",
-    price: "₱1,850",
-    image:
-      "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Dragon Roll",
-    category: "Sushi",
-    description: "Prawn tempura, avocado, eel glaze, sesame.",
-    price: "₱650",
-    image:
-      "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Miso Black Cod",
-    category: "Robata",
-    description: "Miso-marinated cod, seasonal greens, citrus.",
-    price: "₱980",
-    image:
-      "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Matcha Tiramisu",
-    category: "Dessert",
-    description: "Ceremonial matcha, mascarpone, delicate cocoa.",
-    price: "₱380",
-    image:
-      "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Japanese Cheesecake",
-    category: "Dessert",
-    description: "Light, cloud-soft cheesecake with seasonal fruit.",
-    price: "₱350",
-    image:
-      "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=85",
-  },
-];
+import { dishes, sized } from "./siteImages";
+import { useSiteImages } from "./useSiteImages";
 
 const categories = ["All", "Sushi", "Robata", "Dessert"];
 
@@ -59,6 +10,7 @@ function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const photos = useSiteImages();
 
   const filteredDishes =
     activeCategory === "All"
@@ -99,7 +51,15 @@ function App() {
         </nav>
       </header>
 
-      <section className="hero" id="home">
+      <section
+        className="hero"
+        id="home"
+        style={
+          photos.hero
+            ? { backgroundImage: `url("${sized(photos.hero, 2200)}")` }
+            : undefined
+        }
+      >
         <div className="hero-overlay" />
         <div className="hero-content">
           <p className="eyebrow">A MODERN JAPANESE DINING EXPERIENCE</p>
@@ -151,7 +111,11 @@ function App() {
         </div>
         <div className="intro-image">
           <img
-            src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=85"
+            src={
+              photos.story
+                ? sized(photos.story, 1200)
+                : "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=85"
+            }
             alt="Warm, intimate restaurant interior"
           />
           <span className="image-caption">A PLACE TO SLOW DOWN.</span>
@@ -189,9 +153,13 @@ function App() {
 
         <div className="dish-grid">
           {filteredDishes.map((dish) => (
-            <article className="dish-card" key={dish.name}>
+            <article className="dish-card" key={dish.id}>
               <div className="dish-image">
-                <img src={dish.image} alt={dish.name} loading="lazy" />
+                <img
+                  src={photos[dish.id] ? sized(photos[dish.id], 900) : dish.image}
+                  alt={dish.name}
+                  loading="lazy"
+                />
                 <span className="dish-category">{dish.category}</span>
               </div>
               <div className="dish-info">
@@ -210,7 +178,14 @@ function App() {
       </section>
 
       <section className="experience" id="experience">
-        <div className="experience-image" />
+        <div
+          className="experience-image"
+          style={
+            photos.experience
+              ? { backgroundImage: `url("${sized(photos.experience, 1400)}")` }
+              : undefined
+          }
+        />
         <div className="experience-content">
           <p className="eyebrow">03 — BEYOND THE PLATE</p>
           <h2>
