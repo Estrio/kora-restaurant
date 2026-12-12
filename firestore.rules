@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Paste this into Firebase console > Firestore Database > Rules.
+// Replace PASTE_ADMIN_UID_HERE with the User UID of your admin account
+// (Authentication > Users). Anyone can see the photos; only that one
+// account can change them, and only to a Cloudinary link.
+//
+// If this Firebase project already has rules for another app, don't
+// replace them: copy only the "match /siteImages/{slotId}" block into
+// your existing "match /databases/{database}/documents" block.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'PASTE_ADMIN_UID_HERE';
+    }
+
+    match /siteImages/{slotId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['url', 'updatedAt'])
+        && request.resource.data.url is string
+        && request.resource.data.url.size() < 1000
+        && request.resource.data.url.matches('https://res[.]cloudinary[.]com/.*');
+
+      allow delete: if isAdmin();
+    }
+  }
+}
