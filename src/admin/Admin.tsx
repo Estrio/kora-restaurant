@@ -1,15 +1,28 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
+  getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
+  type Auth,
   type User,
 } from "firebase/auth";
-import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
-import { auth, db, firebaseReady, IMAGES_COLLECTION } from "../firebase";
+import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore/lite";
+import {
+  db,
+  fetchSiteImages,
+  firebaseApp,
+  firebaseReady,
+  IMAGES_COLLECTION,
+  type ImageOverrides,
+} from "../firebase";
 import { allSlots, sized, type ImageSlot } from "../siteImages";
-import { useSiteImages } from "../useSiteImages";
 import { cloudinaryReady, uploadImage } from "./cloudinary";
+
+function auth(): Auth | null {
+  const app = firebaseApp();
+  return app ? getAuth(app) : null;
+}
 
 function friendlyError(error: unknown): string {
   const code = (error as { code?: string })?.code ?? "";
@@ -152,7 +165,31 @@ function LoginForm() {
 }
 
 function PhotoManager() {
-  const photos = useSiteImages();
+  const [photos, setPhotos] = useState<ImageOverrides>({});
+  const [loadError, setLoadError] = useState("");
+
+  const reload = useCallback(async () => {
+    try {
+      setPhotos(await fetchSiteImages());
+      setLoadError("");
+    } catch (caught) {
+      setLoadError(friendlyError(caught));
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchSiteImages()
+      .then((result) => {
+        if (!cancelled) setPhotos(result);
+      })
+      .catch((caught: unknown) => {
+        if (!cancelled) setLoadError(friendlyError(caught));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const groups: ImageSlot["group"][] = ["Page", "Menu"];
 
   return (
@@ -161,8 +198,9 @@ function PhotoManager() {
         <h1>Website photos</h1>
         <p className="admin-muted">
           Pick a new photo for any spot. It uploads to Cloudinary and shows on
-          the website within a few seconds. Landscape photos work best.
+          the website the next time the page is opened. Landscape photos work best.
         </p>
+        {loadError && <p className="admin-error" role="alert">{loadError}</p>}
       </div>
       {groups.map((group) => (
         <section key={group} className="admin-group">
@@ -171,7 +209,12 @@ function PhotoManager() {
             {allSlots
               .filter((slot) => slot.group === group)
               .map((slot) => (
-                <SlotCard key={slot.id} slot={slot} currentUrl={photos[slot.id]} />
+                <SlotCard
+                  key={slot.id}
+                  slot={slot}
+                  currentUrl={photos[slot.id]}
+                  onChanged={reload}
+                />
               ))}
           </div>
         </section>
@@ -180,7 +223,15 @@ function PhotoManager() {
   );
 }
 
-function SlotCard({ slot, currentUrl }: { slot: ImageSlot; currentUrl?: string }) {
+function SlotCard({
+  slot,
+  currentUrl,
+  onChanged,
+}: {
+  slot: ImageSlot;
+  currentUrl?: string;
+  onChanged: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState<"" | "upload" | "reset">("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -200,6 +251,7 @@ function SlotCard({ slot, currentUrl }: { slot: ImageSlot; currentUrl?: string }
         url,
         updatedAt: serverTimestamp(),
       });
+      await onChanged();
       setMessage("Photo updated.");
     } catch (caught) {
       setError(friendlyError(caught));
@@ -217,6 +269,7 @@ function SlotCard({ slot, currentUrl }: { slot: ImageSlot; currentUrl?: string }
     setMessage("");
     try {
       await deleteDoc(doc(database, IMAGES_COLLECTION, slot.id));
+      await onChanged();
       setMessage("Back to the original photo.");
     } catch (caught) {
       setError(friendlyError(caught));
