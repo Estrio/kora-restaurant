@@ -3,6 +3,12 @@
 The KŌRA restaurant website (React, TypeScript and Vite), with a small admin
 page at `/admin/` for changing the site's photos without touching code.
 
+The one-page site has a menu with category filters, a phone-friendly navigation
+menu, a reservation request form and a "Find us" section with a map. As a sample
+site, its address, phone number and email are made up, and the reservation form
+is a demo that does not send or confirm a booking. Built-in food photos come from
+[Unsplash](https://unsplash.com/license) and are free to use.
+
 ```
 npm install
 npm run dev      # http://localhost:5173 and http://localhost:5173/admin/

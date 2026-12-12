@@ -58,7 +58,7 @@ export const dishes: Dish[] = [
     description: "Japanese A5 wagyu, charcoal-grilled, sea salt.",
     price: "₱1,850",
     image:
-      "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1785733690832-eabe6e6d5c84?auto=format&fit=crop&w=900&q=85",
   },
   {
     id: "dish-dragon-roll",

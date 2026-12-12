@@ -6,6 +6,18 @@ import { useSiteImages } from "./useSiteImages";
 
 const categories = ["All", "Sushi", "Robata", "Dessert"];
 
+// Sample details for this demo site. Replace them with the restaurant's own.
+const contact = {
+  street: "Ground Floor, 30th Street corner 9th Avenue",
+  area: "Bonifacio Global City, Taguig, Metro Manila",
+  phone: "+63 2 8555 0142",
+  email: "reservations@kora-dining.example",
+  mapEmbed:
+    "https://maps.google.com/maps?q=14.5509,121.0509&z=16&output=embed",
+  mapLink:
+    "https://www.google.com/maps/search/?api=1&query=14.5509,121.0509",
+};
+
 function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -41,6 +53,7 @@ function App() {
           <a href="#story" onClick={() => setMenuOpen(false)}>Our Story</a>
           <a href="#menu" onClick={() => setMenuOpen(false)}>The Menu</a>
           <a href="#experience" onClick={() => setMenuOpen(false)}>Experience</a>
+          <a href="#visit" onClick={() => setMenuOpen(false)}>Visit</a>
           <a
             className="nav-reserve"
             href="#reservation"
@@ -296,9 +309,64 @@ function App() {
         </div>
       </section>
 
+      <section className="visit section-padding" id="visit">
+        <div className="section-label">
+          <span>05</span>
+          <span>FIND US</span>
+        </div>
+        <div className="visit-layout">
+          <div className="visit-copy">
+            <p className="eyebrow">VISIT KŌRA</p>
+            <h2>
+              In the heart
+              <br />
+              <em>of the city.</em>
+            </h2>
+            <div className="visit-details">
+              <div>
+                <span>ADDRESS</span>
+                <p>{contact.street}</p>
+                <p>{contact.area}</p>
+              </div>
+              <div>
+                <span>RESERVATIONS</span>
+                <p>{contact.phone}</p>
+                <p>{contact.email}</p>
+              </div>
+              <div>
+                <span>OPENING HOURS</span>
+                <p>Tuesday – Sunday, 5:00 PM – 10:00 PM</p>
+                <p>Closed on Mondays</p>
+              </div>
+            </div>
+            <a
+              className="underlined-link"
+              href={contact.mapLink}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Get directions <span>↗</span>
+            </a>
+            <p className="sample-note">
+              Sample address and contact details for this demo site.
+            </p>
+          </div>
+          <div className="visit-map">
+            <iframe
+              title="Map showing where KŌRA is"
+              src={contact.mapEmbed}
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
       <footer className="footer">
         <a className="logo" href="#home">KŌRA<span>.</span></a>
         <p>Tradition, with a modern soul.</p>
+        <address className="footer-address">
+          {contact.street}, {contact.area} · {contact.phone}
+        </address>
         <div className="footer-bottom">
           <span>© 2026 KŌRA JAPANESE DINING</span>
           <a href="#home">BACK TO TOP ↑</a>
