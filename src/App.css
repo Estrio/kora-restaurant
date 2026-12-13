@@ -387,6 +387,11 @@ h2 em {
   min-width: 0;
 }
 
+/* Keeps the menu's space while it loads from Firebase, so the page doesn't jump. */
+.dish-grid.is-loading {
+  min-height: 640px;
+}
+
 .dish-image {
   height: 255px;
   position: relative;

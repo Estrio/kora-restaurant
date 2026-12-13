@@ -1,5 +1,6 @@
 // Every photo on the site that the admin page can replace.
 // `defaultUrl` is shown until a new photo is uploaded for that spot.
+// Dish photos live with the menu (see menu.ts) once it is in Firebase.
 
 export type ImageSlot = {
   id: string;
@@ -97,20 +98,6 @@ export const dishes: Dish[] = [
       "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=85",
   },
 ];
-
-export const allSlots: ImageSlot[] = [
-  ...pageSlots,
-  ...dishes.map((dish) => ({
-    id: dish.id,
-    label: dish.name,
-    group: "Menu" as const,
-    defaultUrl: dish.image,
-  })),
-];
-
-export function defaultUrlFor(slotId: string): string {
-  return allSlots.find((slot) => slot.id === slotId)?.defaultUrl ?? "";
-}
 
 // Cloudinary can resize and compress on the fly. For a Cloudinary link,
 // ask for a version no wider than `width`, in the best format for the browser.

@@ -1,10 +1,9 @@
 
 import { useState } from "react";
 import "./App.css";
-import { dishes, sized } from "./siteImages";
-import { useSiteImages } from "./useSiteImages";
-
-const categories = ["All", "Sushi", "Robata", "Dessert"];
+import { builtInMenu, categoriesOf, formatPrice } from "./menu";
+import { sized } from "./siteImages";
+import { useSiteContent } from "./useSiteContent";
 
 // Sample details for this demo site. Replace them with the restaurant's own.
 const contact = {
@@ -22,12 +21,22 @@ function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const photos = useSiteImages();
+  const { photos, menu, loading } = useSiteContent();
+
+  // The Firebase menu once the admin has set it up; until then the built-in
+  // menu, with any dish photos uploaded before the menu moved to Firebase.
+  const dishes =
+    menu ??
+    builtInMenu.map((dish) =>
+      photos[dish.id] ? { ...dish, image: photos[dish.id] } : dish,
+    );
+  const categories = ["All", ...categoriesOf(dishes)];
+  const shownCategory = categories.includes(activeCategory) ? activeCategory : "All";
 
   const filteredDishes =
-    activeCategory === "All"
+    shownCategory === "All"
       ? dishes
-      : dishes.filter((dish) => dish.category === activeCategory);
+      : dishes.filter((dish) => dish.category === shownCategory);
 
   function handleReservation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -156,7 +165,7 @@ function App() {
           {categories.map((category) => (
             <button
               key={category}
-              className={activeCategory === category ? "filter active" : "filter"}
+              className={shownCategory === category ? "filter active" : "filter"}
               onClick={() => setActiveCategory(category)}
             >
               {category}
@@ -164,15 +173,16 @@ function App() {
           ))}
         </div>
 
-        <div className="dish-grid">
-          {filteredDishes.map((dish) => (
+        <div
+          className={loading ? "dish-grid is-loading" : "dish-grid"}
+          aria-busy={loading}
+        >
+          {!loading && filteredDishes.map((dish) => (
             <article className="dish-card" key={dish.id}>
               <div className="dish-image">
-                <img
-                  src={photos[dish.id] ? sized(photos[dish.id], 900) : dish.image}
-                  alt={dish.name}
-                  loading="lazy"
-                />
+                {dish.image && (
+                  <img src={sized(dish.image, 900)} alt={dish.name} loading="lazy" />
+                )}
                 <span className="dish-category">{dish.category}</span>
               </div>
               <div className="dish-info">
@@ -180,7 +190,7 @@ function App() {
                   <h3>{dish.name}</h3>
                   <p>{dish.description}</p>
                 </div>
-                <span className="dish-price">{dish.price}</span>
+                <span className="dish-price">{formatPrice(dish.price)}</span>
               </div>
             </article>
           ))}
