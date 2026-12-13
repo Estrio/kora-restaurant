@@ -1,7 +1,7 @@
 # KŌRA Japanese Dining
 
 The KŌRA restaurant website (React, TypeScript and Vite), with a small admin
-page at `/admin/` for changing the site's photos without touching code.
+page at `/admin/` for changing the menu and the site's photos without touching code.
 
 The one-page site has a menu with category filters, a phone-friendly navigation
 menu, a reservation request form and a "Find us" section with a map. As a sample
@@ -26,10 +26,24 @@ npm run build
   `siteImages/{spot}` = `{ url, updatedAt }`. The public site reads those links
   and shows them in place of the built-in photos. "Use original" deletes the
   link and the built-in photo comes back.
-- `firestore.rules` lets anyone read the links but only one admin account
+- `firestore.rules` lets anyone read the links and the menu but only one admin account
   change them, and only to a Cloudinary link.
 - If the environment variables below are missing, the public site works
   exactly as before with its built-in photos, and `/admin/` says it isn't set up.
+
+## How menu changes work
+
+- The menu starts as the built-in dishes in `src/siteImages.ts`.
+- On the admin page's **Menu** tab, the owner presses **Copy the current menu**
+  once. That saves each dish in Firestore as `menuItems/{id}` =
+  `{ name, category, description, price, image, order, updatedAt }`, with price
+  as a number of pesos. From then on the website shows the Firestore menu.
+- The owner can then change a dish's name, price, category, description or
+  photo, add a dish (with or without a photo), or delete one. The menu always
+  keeps at least one dish. Category filters on the website come from the
+  categories the dishes use.
+- If Firestore can't be reached, or the menu hasn't been copied yet, the
+  website shows the built-in menu.
 
 ## One-time setup
 
@@ -52,7 +66,9 @@ npm run build
    `kora-restaurant.netlify.app` is listed (add it if not).
 7. Firebase > Firestore Database > **Rules**: paste `firestore.rules`, put the
    User UID from step 5 in place of `PASTE_ADMIN_UID_HERE`, and Publish. If the
-   project already has rules for another app, add only the `siteImages` block.
+   project already has rules for another app, add only the `match` blocks.
+   Publish it again whenever `firestore.rules` changes (it gained the
+   `menuItems` block for menu editing).
 8. **Netlify** > Site configuration > Environment variables: add the six
    variables from `.env.example` with the values from steps 1 to 3, then
    redeploy. For your own computer, copy `.env.example` to `.env.local` and

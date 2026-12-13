@@ -2,12 +2,12 @@ rules_version = '2';
 
 // Paste this into Firebase console > Firestore Database > Rules.
 // Replace PASTE_ADMIN_UID_HERE with the User UID of your admin account
-// (Authentication > Users). Anyone can see the photos; only that one
-// account can change them, and only to a Cloudinary link.
+// (Authentication > Users). Anyone can see the photos and the menu; only
+// that one account can change them.
 //
 // If this Firebase project already has rules for another app, don't
-// replace them: copy only the "match /siteImages/{slotId}" block into
-// your existing "match /databases/{database}/documents" block.
+// replace them: copy only the "match" blocks below into your existing
+// "match /databases/{database}/documents" block.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -16,6 +16,7 @@ service cloud.firestore {
         && request.auth.uid == 'PASTE_ADMIN_UID_HERE';
     }
 
+    // Big page photos: siteImages/{slotId} = { url, updatedAt }
     match /siteImages/{slotId} {
       allow read: if true;
 
@@ -26,6 +27,28 @@ service cloud.firestore {
         && request.resource.data.url.matches('https://res[.]cloudinary[.]com/.*');
 
       allow delete: if isAdmin();
+    }
+
+    // The menu: menuItems/{id} = { name, category, description, price, image, order, updatedAt }
+    match /menuItems/{itemId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin() && validMenuItem(request.resource.data);
+
+      allow delete: if isAdmin();
+    }
+
+    function validMenuItem(item) {
+      return item.keys().hasOnly(['name', 'category', 'description', 'price', 'image', 'order', 'updatedAt'])
+        && item.keys().hasAll(['name', 'category', 'price'])
+        && item.name is string && item.name.size() > 0 && item.name.size() <= 80
+        && item.category is string && item.category.size() > 0 && item.category.size() <= 40
+        && (!('description' in item) || (item.description is string && item.description.size() <= 300))
+        && item.price is number && item.price >= 0 && item.price <= 1000000
+        && (!('order' in item) || item.order is number)
+        && (!('image' in item) || item.image == ''
+            || (item.image is string && item.image.size() < 1000
+                && item.image.matches('https://(res[.]cloudinary[.]com|images[.]unsplash[.]com)/.*')));
     }
   }
 }
