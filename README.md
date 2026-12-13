@@ -26,8 +26,9 @@ npm run build
   `siteImages/{spot}` = `{ url, updatedAt }`. The public site reads those links
   and shows them in place of the built-in photos. "Use original" deletes the
   link and the built-in photo comes back.
-- `firestore.rules` lets anyone read the links and the menu but only one admin account
-  change them, and only to a Cloudinary link.
+- `firestore.rules` lets anyone read the photo links and the menu, but only one
+  admin account can change them. Page photos must be Cloudinary links; dish
+  photos may be Cloudinary or the built-in Unsplash links.
 - If the environment variables below are missing, the public site works
   exactly as before with its built-in photos, and `/admin/` says it isn't set up.
 
